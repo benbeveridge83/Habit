@@ -38,3 +38,10 @@ test('each explanation teaches why its label applies instead of repeating the la
   }
 });
 
+test('the print-versus-web method question identifies analogy without falsely calling it defective', () => {
+  assert.deepEqual(
+    byQuestionId['preptest56-s3-q6'].vulnerability.answers,
+    ['No principal flaw; identify the argument structure']
+  );
+});
+
