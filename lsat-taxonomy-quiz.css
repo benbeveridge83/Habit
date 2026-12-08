@@ -1,0 +1,30 @@
+#tab-lsat .lsat-taxonomy-quiz{margin:22px 0;border:1px solid #bfdbfe;border-radius:14px;background:#f8fbff;overflow:hidden}
+#tab-lsat .lsat-taxonomy-quiz>summary{cursor:pointer;list-style:none;padding:15px 17px;font-weight:800;color:#1e3a8a;background:#eff6ff;display:flex;align-items:center;min-height:52px}
+#tab-lsat .lsat-taxonomy-quiz>summary::-webkit-details-marker{display:none}
+#tab-lsat .lsat-taxonomy-quiz>summary:before{content:'▶';font-size:12px;margin-right:9px;transition:transform .15s ease}
+#tab-lsat .lsat-taxonomy-quiz[open]>summary:before{transform:rotate(90deg)}
+#tab-lsat .lsat-taxonomy-intro{padding:14px 17px 4px;color:#475569;line-height:1.45}
+#tab-lsat .lsat-taxonomy-dimension{border:0;border-top:1px solid #dbeafe;margin:12px 0 0;padding:15px 17px 4px;min-width:0}
+#tab-lsat .lsat-taxonomy-dimension legend{font-weight:800;padding:0 7px 0 0;color:#172554}
+#tab-lsat .lsat-taxonomy-dimension legend small{display:block;font-weight:500;color:#64748b;margin-top:2px}
+#tab-lsat .lsat-taxonomy-options{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0 12px}
+#tab-lsat .lsat-taxonomy-option{position:relative;display:inline-flex;max-width:100%}
+#tab-lsat .lsat-taxonomy-option input{position:absolute;opacity:0;pointer-events:none}
+#tab-lsat .lsat-taxonomy-option span{display:block;border:1px solid #94a3b8;border-radius:999px;background:#fff;padding:8px 12px;font-size:14px;line-height:1.2;color:#334155}
+#tab-lsat .lsat-taxonomy-option input:checked+span{border-color:#2563eb;background:#dbeafe;color:#1e3a8a;font-weight:700}
+#tab-lsat .lsat-taxonomy-option input:focus-visible+span{outline:3px solid #93c5fd;outline-offset:2px}
+#tab-lsat .lsat-taxonomy-option input:disabled+span{opacity:.78}
+#tab-lsat .lsat-taxonomy-result{border-radius:10px;padding:11px 12px;margin:8px 0 12px;line-height:1.4}
+#tab-lsat .lsat-taxonomy-result.correct{background:#ecfdf5;border:1px solid #86efac;color:#14532d}
+#tab-lsat .lsat-taxonomy-result.incorrect{background:#fff7ed;border:1px solid #fdba74;color:#7c2d12}
+#tab-lsat .lsat-taxonomy-result p{margin:6px 0 0}
+#tab-lsat .lsat-taxonomy-actions{display:flex;gap:10px;padding:14px 17px 18px;border-top:1px solid #dbeafe;margin-top:12px}
+#tab-lsat .lsat-taxonomy-unavailable{margin:20px 0;padding:12px 14px;border:1px dashed #cbd5e1;border-radius:10px;color:#64748b;background:#f8fafc}
+@media(max-width:700px){
+  #tab-lsat .lsat-taxonomy-quiz{margin-left:0;margin-right:0}
+  #tab-lsat .lsat-taxonomy-dimension{padding-left:12px;padding-right:12px}
+  #tab-lsat .lsat-taxonomy-option{width:100%}
+  #tab-lsat .lsat-taxonomy-option span{width:100%;box-sizing:border-box;border-radius:10px;padding:11px 12px}
+  #tab-lsat .lsat-taxonomy-actions{padding:14px 12px 90px}
+  #tab-lsat .lsat-taxonomy-actions button{width:100%;min-height:48px}
+}

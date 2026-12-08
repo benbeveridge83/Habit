@@ -110,8 +110,15 @@
   }
   const localDay = iso => {if(!iso)return '';const d=new Date(iso);if(Number.isNaN(d.getTime()))return '';return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
   const shortDay = iso => {const d=new Date(iso||'');return Number.isNaN(d.getTime())?'':d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});};
-  const typeNames=q=>[...new Set((Array.isArray(q.categories?.[0])?q.categories[0]:[])
-    .map(entry=>String(entry?.title||'').trim()).filter(Boolean))];
+  const typeNames=q=>{
+    const taxonomy=q?.taxonomy||window.HabitLSATTaxonomyData?.byQuestionId?.[q?.id]||null;
+    if(window.HabitLSATTaxonomyQuizCore){
+      return window.HabitLSATTaxonomyQuizCore.questionTypeLabels({...q,taxonomy});
+    }
+    const saved=[...new Set((Array.isArray(q?.categories?.[0])?q.categories[0]:[])
+      .map(entry=>String(entry?.title||'').trim()).filter(Boolean))];
+    return saved.length?saved:[String(q?.topic||'Unclassified').trim()||'Unclassified'];
+  };
   const typeKey=value=>String(value||'').trim().toLocaleLowerCase();
   const typeKeys=q=>typeNames(q).length?typeNames(q).map(typeKey):['__unclassified__'];
   function typeOptions(problems){
@@ -160,7 +167,7 @@
     const count=document.getElementById('lsatShownCount');if(count)count.textContent=items.length+' of '+onlyLR.length+' problems shown';
     document.getElementById('lsatList').innerHTML=items.length?items.map(q=>
       '<button class="lsat-question-item '+(q.id===s.currentId?'active':'')+'" data-worked-today="'+(localDay(q.lastAnsweredAt)===localDay(new Date().toISOString())?'true':'false')+'" data-lsat-select="'+esc(q.id)+'"><span class="lsat-question-meta"><strong>'+esc(q.title)+'</strong><time datetime="'+esc(q.lastAnsweredAt||'')+'">'+(shortDay(q.lastAnsweredAt)||'—')+'</time></span><small>'+
-      esc(q.topic||q.origin||'Uncategorized')+' · '+(q.checked?(q.selected===q.answer?'✓ Correct':'✕ Review'):'Not checked')+'</small></button>').join(''):
+      esc(typeNames(q).join(', ')||q.origin||'Uncategorized')+' · '+(q.checked?(q.selected===q.answer?'✓ Correct':'✕ Review'):'Not checked')+'</small></button>').join(''):
       '<div class="lsat-empty">No matching questions.</div>';
   }
   function renderQuestion(){
@@ -174,12 +181,13 @@
       (q.explanation?'<div style="margin-top:7px">'+esc(q.explanation)+'</div>':'')+
       (official?'<div class="lsat-muted" style="margin-top:6px">Read the full official explanation at the source link.</div>':'')+'</div>':
       q.checked?'<div class="lsat-feedback">No answer key has been entered for this problem yet.</div>':'';
-    wrap.innerHTML='<div class="lsat-topline"><div><div class="lsat-row"><span class="lsat-tag">'+esc(q.origin||'My questions')+'</span><span class="lsat-tag">'+esc(q.topic||'Uncategorized')+'</span></div><h2 style="margin:8px 0 3px">'+esc(q.title)+'</h2></div>'+
+    wrap.innerHTML='<div class="lsat-topline"><div><div class="lsat-row"><span class="lsat-tag">'+esc(q.origin||'My questions')+'</span><span class="lsat-tag">'+esc(typeNames(q).join(', ')||'Uncategorized')+'</span></div><h2 style="margin:8px 0 3px">'+esc(q.title)+'</h2></div>'+
       '<div class="lsat-row"><button data-lsat-action="edit">Edit Problem</button><button data-lsat-action="delete" class="danger">Delete</button></div></div>'+
       (editing?editMarkup(q):'<div class="lsat-stem">'+esc(q.stem||questionLabel)+'</div>'+
       (official?'<div class="lsat-links"><strong>Official LSAT source:</strong> <a class="lsat-link" href="'+esc(q.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Open LSAC Question '+esc(q.sourceNumber||'')+' and explanation ↗</a></div>':'')+
       '<div class="lsat-choices">'+choices+'</div><div class="lsat-row"><button class="primary" data-lsat-action="check" '+(!q.selected?'disabled':'')+'>Check Answer</button>'+
       '<button data-lsat-action="reset">Try Again</button><span class="lsat-muted">Your answer stays hidden until you check it.</span></div>'+checked)+
+      (window.HabitLSATTaxonomyQuiz?window.HabitLSATTaxonomyQuiz.render(q):'')+
       '<h3 class="lsat-section-title">Categorize &amp; analyze this problem</h3><p class="lsat-muted">Rename any of the five headings. Add as many subheadings and rich-text notes as you like under each.</p>'+
       s.headings.map((h,i)=>{
         const used=new Set((q.categories[i]||[]).map(x=>String(x.title||'').trim().toLowerCase()));
@@ -330,6 +338,12 @@
   }
   function handleClicks(e){
     const t=e.target.closest('[data-lsat-type-action],[data-lsat-action],[data-lsat-select],[data-lsat-choice],[data-lsat-eliminate],[data-lsat-add-sub],[data-lsat-remove-sub],[data-lsat-format],[data-lsat-apply],[data-lsat-rename-sub]');
+    if(window.HabitLSATTaxonomyQuiz&&window.HabitLSATTaxonomyQuiz.handleClick(e,getProblem(),persistNow)){
+      const action=e.target.closest('[data-taxonomy-action]')?.dataset.taxonomyAction;
+      renderQuestion();
+      if(action==='check')document.querySelector('#lsatMain .lsat-taxonomy-quiz')?.setAttribute('open','');
+      return;
+    }
     if(!t)return;
     if(t.hasAttribute('data-lsat-type-action')){selectedTypes=t.dataset.lsatTypeAction==='all'?null:new Set();listHTML();return;}
     if(t.hasAttribute('data-lsat-action'))return clickAction(t.dataset.lsatAction);
@@ -403,6 +417,7 @@
     sec.addEventListener('click',handleClicks);
     sec.addEventListener('input',handleInput);
     sec.addEventListener('change',e=>{
+      if(window.HabitLSATTaxonomyQuiz&&window.HabitLSATTaxonomyQuiz.handleChange(e,getProblem(),persistNow))return;
       if(e.target.matches('[data-lsat-type]')){
         const key=e.target.dataset.lsatType;
         const s=getStore();const allTypes=typeOptions(s.problems.filter(q=>testId(q)===s.selectedPrepTest&&(s.selectedPrepTest==='custom'||isLogicalReasoning(q)))).map(t=>t.key);
